@@ -2,9 +2,10 @@
   "produit": "chantier-btp",
   "tests_requis": true,
   "typecheck_requis": false,
+  "start_requis": true,
   "start": {
-    "commande": "npx --yes serve -l 8080 .",
-    "sante": "http://localhost:8080/",
+    "commande": "rm -rf /tmp/chantier-gate && DB_PATH=/tmp/chantier-gate/chantier.sqlite npm run seed -- --force && DB_PATH=/tmp/chantier-gate/chantier.sqlite PORT=8080 npm start",
+    "sante": "http://localhost:8080/health",
     "delai_s": 90
   },
   "design": {

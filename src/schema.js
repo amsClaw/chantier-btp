@@ -37,6 +37,22 @@ export const SCHEMA_STATEMENTS = [
      id INTEGER PRIMARY KEY AUTOINCREMENT, domaine TEXT NOT NULL CHECK(domaine IN ('stock', 'caisse', 'facture')), reference_id INTEGER NOT NULL,
      action TEXT NOT NULL CHECK(action IN ('annulation', 'correction')), motif TEXT NOT NULL, valeur_avant TEXT NOT NULL, valeur_apres TEXT, created_at INTEGER NOT NULL
    )`,
+  `CREATE TABLE IF NOT EXISTS photos_chantier (
+     id INTEGER PRIMARY KEY AUTOINCREMENT,
+     chantier_id INTEGER NOT NULL REFERENCES chantiers(id),
+     cle TEXT NOT NULL, zone TEXT, legende TEXT, prise_le TEXT,
+     source_date TEXT NOT NULL CHECK(source_date IN ('photo','ajout')),
+     lat REAL, lon REAL, largeur INTEGER NOT NULL, hauteur INTEGER NOT NULL, taille INTEGER NOT NULL,
+     image BLOB NOT NULL, vignette BLOB NOT NULL, retiree_le INTEGER, ajoutee_le INTEGER NOT NULL,
+     UNIQUE(chantier_id, cle)
+   )`,
+  `CREATE TABLE IF NOT EXISTS notes_chantier (
+     id INTEGER PRIMARY KEY AUTOINCREMENT,
+     chantier_id INTEGER NOT NULL REFERENCES chantiers(id),
+     cle TEXT NOT NULL, type TEXT NOT NULL CHECK(type IN ('travaux','blocage')), texte TEXT NOT NULL,
+     zone TEXT, levee_le INTEGER, ajoutee_le INTEGER NOT NULL,
+     UNIQUE(chantier_id, cle)
+   )`,
 ];
 
 export function initSchema(db) {

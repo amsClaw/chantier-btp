@@ -10,6 +10,7 @@ import { createFacturesRouter } from './routes/factures.js';
 import { createChantiersRouter } from './routes/chantiers.js';
 import { createClientsRouter } from './routes/clients.js';
 import { createStockRouter } from './routes/stock.js';
+import { createJournalRouter, parseurPhotosJson } from './routes/journal.js';
 import { initSchema } from './schema.js';
 
 /** Racine du dépôt (le module vit dans src/), d'où sont servis index.html et public/. */
@@ -66,6 +67,10 @@ function servirInterface(app) {
 export function createApp({ db } = {}) {
   const app = express();
 
+  // Envoi de photos : corps JSON base64 pouvant dépasser 100 Ko. Monté avant le
+  // parseur global pour que ce seul chemin ait sa propre limite (3 Mo) — un corps
+  // déjà lu n'est pas relu.
+  app.use('/api/chantiers/:id/photos', parseurPhotosJson());
   app.use(express.json());
   if (db) {
     app.locals.db = db;
@@ -93,6 +98,7 @@ export function createApp({ db } = {}) {
   app.use('/api', createCaisseRouter());
   app.use('/api', createFacturesRouter());
   app.use('/api/chantiers', createChantiersRouter());
+  app.use('/api', createJournalRouter());
 
   // Route API inconnue : 404 JSON, jamais une page HTML d'erreur (exigence 12).
   app.use('/api', (_req, res) => {

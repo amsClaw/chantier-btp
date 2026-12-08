@@ -202,6 +202,26 @@ test('période par défaut : premier rapport depuis date_debut, suivant au lende
   assert.equal(second.json.avancement, 40, 'avancement prérempli depuis le dernier validé');
 });
 
+test('l\'en-tête porte le nom du client après création, et il est figé à la validation', async (t) => {
+  const { instance, url, chantier } = await contexte();
+  t.after(() => instance.close());
+
+  await ajouterNote(url, chantier.id, { cle: 'note-client-abcdef', type: 'travaux', texte: 'Coulage de la dalle du rez-de-chaussée' });
+  const rapport = await api(url, `/api/chantiers/${chantier.id}/rapports`, { methode: 'POST' });
+  assert.equal(rapport.status, 201);
+  assert.equal(rapport.json.contenu.entete.client, 'Société Immobilière Kaba');
+  assert.equal(rapport.json.contenu.entete.chantier, 'Résidence Palmeraie');
+
+  const valide = await api(url, `/api/rapports/${rapport.json.id}/valider`, {
+    methode: 'POST', corps: { valide_par: 'Mamadou Camara' },
+  });
+  assert.equal(valide.status, 200);
+  assert.equal(valide.json.contenu.entete.client, 'Société Immobilière Kaba');
+
+  const relu = await api(url, `/api/rapports/${rapport.json.id}`);
+  assert.equal(relu.json.contenu.entete.client, 'Société Immobilière Kaba', 'contenu figé en base');
+});
+
 test('une photo retirée du journal n\'est jamais incluse dans le rapport', async (t) => {
   const { instance, url, chantier } = await contexte();
   t.after(() => instance.close());

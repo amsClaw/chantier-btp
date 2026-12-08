@@ -77,7 +77,7 @@ function sortiesDeLaPeriode(db, chantierId, du, au) {
 
 /** Contenu d'un brouillon, recalculé à chaque lecture (D13). */
 export function contenuBrouillon(db, rapport) {
-  const chantier = db.prepare('SELECT id, nom, lieu, date_debut FROM chantiers WHERE id = ?').get(rapport.chantier_id);
+  const chantier = db.prepare('SELECT id, nom, lieu, date_debut, client_id FROM chantiers WHERE id = ?').get(rapport.chantier_id);
   const client = db.prepare('SELECT nom FROM clients WHERE id = ?').get(chantier.client_id);
   const photos = db
     .prepare(

@@ -12,6 +12,7 @@ import { createClientsRouter } from './routes/clients.js';
 import { createStockRouter } from './routes/stock.js';
 import { createJournalRouter, parseurPhotosJson } from './routes/journal.js';
 import { createRapportsRouter } from './routes/rapports.js';
+import { createPreuveRouter, parseurPdfBrut } from './routes/preuve.js';
 import { initSchema } from './schema.js';
 
 /** Racine du dépôt (le module vit dans src/), d'où sont servis index.html et public/. */
@@ -72,6 +73,8 @@ export function createApp({ db } = {}) {
   // parseur global pour que ce seul chemin ait sa propre limite (3 Mo) — un corps
   // déjà lu n'est pas relu.
   app.use('/api/chantiers/:id/photos', parseurPhotosJson());
+  // Vérification d'un PDF (H12) : corps brut application/pdf, 20 Mo au plus.
+  app.use('/api/rapports/verifier', parseurPdfBrut());
   app.use(express.json());
   if (db) {
     app.locals.db = db;
@@ -100,6 +103,7 @@ export function createApp({ db } = {}) {
   app.use('/api', createFacturesRouter());
   app.use('/api/chantiers', createChantiersRouter());
   app.use('/api', createJournalRouter());
+  app.use('/api', createPreuveRouter());
   app.use('/api', createRapportsRouter());
 
   // Route API inconnue : 404 JSON, jamais une page HTML d'erreur (exigence 12).

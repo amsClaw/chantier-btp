@@ -2,9 +2,12 @@ import express from 'express';
 
 import {
   avancementValide, chargerRapport, contenuBrouillon, dateValide, detail, exclusionsValides,
-  periodeParDefaut, rapportVide, aujourdHui,
+  periodeParDefaut, preuve, rapportVide, aujourdHui,
 } from '../rapport/support.js';
 import { corpsObjet, idEntier, texteOuNull } from './validation.js';
+import { createHash } from 'node:crypto';
+
+import { pdfDuRapport } from '../rapport/mise-en-page.js';
 
 /** Champs modifiables par PATCH /api/rapports/:id. */
 const CHAMPS_MODIFIABLES = ['du', 'au', 'avancement', 'mot_du_chef', 'exclusions'];
@@ -57,10 +60,10 @@ export function createRapportsRouter() {
       return;
     }
     res.json(db.prepare(
-      `SELECT r.id, r.numero, r.statut, r.du, r.au, r.genere_le, r.valide_le, r.valide_par, r.remplace_id,
+      `SELECT r.id, r.numero, r.statut, r.du, r.au, r.genere_le, r.valide_le, r.valide_par, r.remplace_id, r.empreinte,
               (SELECT r2.numero FROM rapports_chantier r2 WHERE r2.remplace_id = r.id ORDER BY r2.id LIMIT 1) AS remplace_par_numero
          FROM rapports_chantier r WHERE r.chantier_id = ? ORDER BY r.id DESC`,
-    ).all(chantierId));
+    ).all(chantierId).map((r) => ({ ...r, ...preuve(db, r) })));
   });
 
   // GET /api/rapports/:id — brouillon recalculé, validé figé.
@@ -162,14 +165,25 @@ export function createRapportsRouter() {
     }
 
     const valideLe = Date.now();
-    db.transaction(() => {
-      const annee = new Date(valideLe).getFullYear();
-      const compte = db.prepare('SELECT COUNT(*) AS n FROM rapports_chantier WHERE numero LIKE ?').get(`RAP-${annee}-%`).n;
-      const numero = `RAP-${annee}-${String(compte + 1).padStart(4, '0')}`;
-      db.prepare(
-        `UPDATE rapports_chantier SET numero = ?, statut = 'valide', valide_le = ?, valide_par = ?, contenu = ? WHERE id = ?`,
-      ).run(numero, valideLe, validePar, JSON.stringify(contenu), id);
-    })();
+    // PDF fabriqué dans la même transaction (D17) : un échec annule toute la validation.
+    const fabriquer = req.app.locals.fabriquerPdf ?? pdfDuRapport;
+    const lireImage = (photoId) => db.prepare('SELECT image FROM photos_chantier WHERE id = ?').get(photoId)?.image ?? null;
+    try {
+      db.transaction(() => {
+        const annee = new Date(valideLe).getFullYear();
+        const compte = db.prepare('SELECT COUNT(*) AS n FROM rapports_chantier WHERE numero LIKE ?').get(`RAP-${annee}-%`).n;
+        const numero = `RAP-${annee}-${String(compte + 1).padStart(4, '0')}`;
+        const pdf = fabriquer(contenu, { numero, valide_par: validePar, valide_le: valideLe }, lireImage);
+        const empreinte = createHash('sha256').update(pdf).digest('hex');
+        db.prepare(
+          `UPDATE rapports_chantier SET numero = ?, statut = 'valide', valide_le = ?, valide_par = ?, contenu = ?, pdf = ?, empreinte = ?
+            WHERE id = ?`,
+        ).run(numero, valideLe, validePar, JSON.stringify(contenu), pdf, empreinte, id);
+      })();
+    } catch (erreur) {
+      console.error(`Validation du rapport ${id} annulée : ${erreur && erreur.stack ? erreur.stack : erreur}`);
+      return res.status(500).json({ error: "Le PDF du rapport n'a pas pu être fabriqué : le rapport reste en brouillon" });
+    }
     res.json(detail(db, chargerRapport(db, id)));
   });
 

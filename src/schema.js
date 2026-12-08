@@ -71,6 +71,14 @@ export const SCHEMA_STATEMENTS = [
      pdf BLOB,
      empreinte TEXT UNIQUE
    )`,
+  `CREATE TABLE IF NOT EXISTS envois_rapport (
+     id INTEGER PRIMARY KEY AUTOINCREMENT,
+     rapport_id INTEGER NOT NULL REFERENCES rapports_chantier(id),
+     canal TEXT NOT NULL CHECK(canal IN ('whatsapp','partage','autre')),
+     destinataire TEXT,
+     envoye_le INTEGER NOT NULL
+   )`,
+  'CREATE INDEX IF NOT EXISTS envois_rapport_rapport ON envois_rapport(rapport_id)',
 ];
 
 export function initSchema(db) {

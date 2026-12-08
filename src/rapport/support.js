@@ -1,6 +1,7 @@
 import {
   dateEffectiveNote, dateEffectivePhoto, jourEffectifNote, jourEffectifPhoto, monterRapport,
 } from './montage.js';
+import { formaterInstant } from './mise-en-page.js';
 
 /**
  * Aides de lecture/réglage d'un rapport partagées par les routes (H11).
@@ -159,6 +160,7 @@ export function detail(db, rapport) {
     genere_le: rapport.genere_le,
     valide_le: rapport.valide_le,
     valide_par: rapport.valide_par,
+    ...preuve(db, rapport),
   };
   if (rapport.statut === 'valide') {
     corps.contenu = rapport.contenu ? JSON.parse(rapport.contenu) : null;
@@ -167,6 +169,31 @@ export function detail(db, rapport) {
   corps.contenu = contenuBrouillon(db, rapport);
   corps.elements = elementsAvecInclusion(db, rapport, exclusions);
   return corps;
+}
+
+/** Libellés des canaux d'envoi (E10). */
+export const CANAUX = { whatsapp: 'WhatsApp', partage: 'Partage', autre: 'Autre' };
+
+/** Envois d'un rapport, du plus ancien au plus récent. */
+export function envoisDu(db, rapportId) {
+  return db
+    .prepare('SELECT id, canal, destinataire, envoye_le FROM envois_rapport WHERE rapport_id = ? ORDER BY envoye_le, id')
+    .all(rapportId);
+}
+
+/**
+ * Champs de preuve d'un rapport (H12) : `empreinte`, `envois`, `etat`
+ * (brouillon | valide | envoye) et la phrase de `trace` E11.
+ */
+export function preuve(db, rapport) {
+  const envois = envoisDu(db, rapport.id);
+  let etat = 'brouillon';
+  if (rapport.statut === 'valide') etat = envois.length > 0 ? 'envoye' : 'valide';
+  const morceaux = [`Généré le ${formaterInstant(rapport.genere_le)}`];
+  if (rapport.statut === 'valide') morceaux.push(`Validé par ${rapport.valide_par} le ${formaterInstant(rapport.valide_le)}`);
+  const dernier = envois.at(-1);
+  if (dernier) morceaux.push(`Envoyé le ${formaterInstant(dernier.envoye_le)} (${CANAUX[dernier.canal]})`);
+  return { empreinte: rapport.empreinte ?? null, envois, etat, trace: morceaux.join(' · ') };
 }
 
 /** Vrai quand le rapport n'a rien à montrer (aucun élément, matériau ni bloquant). */

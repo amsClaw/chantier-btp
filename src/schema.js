@@ -53,6 +53,24 @@ export const SCHEMA_STATEMENTS = [
      zone TEXT, levee_le INTEGER, ajoutee_le INTEGER NOT NULL,
      UNIQUE(chantier_id, cle)
    )`,
+  `CREATE TABLE IF NOT EXISTS rapports_chantier (
+     id INTEGER PRIMARY KEY AUTOINCREMENT,
+     chantier_id INTEGER NOT NULL REFERENCES chantiers(id),
+     numero TEXT UNIQUE,
+     statut TEXT NOT NULL DEFAULT 'brouillon' CHECK(statut IN ('brouillon','valide')),
+     du TEXT NOT NULL,
+     au TEXT NOT NULL,
+     avancement INTEGER CHECK(avancement BETWEEN 0 AND 100),
+     mot_du_chef TEXT,
+     exclusions TEXT NOT NULL DEFAULT '[]',
+     remplace_id INTEGER REFERENCES rapports_chantier(id),
+     genere_le INTEGER NOT NULL,
+     valide_le INTEGER,
+     valide_par TEXT,
+     contenu TEXT,
+     pdf BLOB,
+     empreinte TEXT UNIQUE
+   )`,
 ];
 
 export function initSchema(db) {
@@ -66,5 +84,19 @@ export function initSchema(db) {
       if (!String(error.message).includes('duplicate column name')) throw error;
     }
   }
+  // Déclencheurs de figeage d'un rapport validé (D17), recréés à chaque démarrage
+  // (SQLite ne connaît pas CREATE TRIGGER IF NOT EXISTS).
+  db.exec('DROP TRIGGER IF EXISTS rapports_chantier_fige_update');
+  db.exec('DROP TRIGGER IF EXISTS rapports_chantier_fige_delete');
+  db.exec(
+    `CREATE TRIGGER rapports_chantier_fige_update BEFORE UPDATE ON rapports_chantier
+       WHEN OLD.statut = 'valide'
+       BEGIN SELECT RAISE(ABORT, 'Rapport validé : il ne se modifie plus'); END`,
+  );
+  db.exec(
+    `CREATE TRIGGER rapports_chantier_fige_delete BEFORE DELETE ON rapports_chantier
+       WHEN OLD.statut = 'valide'
+       BEGIN SELECT RAISE(ABORT, 'Rapport validé : il ne se modifie plus'); END`,
+  );
   return db;
 }

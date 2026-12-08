@@ -11,6 +11,7 @@ import { createChantiersRouter } from './routes/chantiers.js';
 import { createClientsRouter } from './routes/clients.js';
 import { createStockRouter } from './routes/stock.js';
 import { createJournalRouter, parseurPhotosJson } from './routes/journal.js';
+import { createRapportsRouter } from './routes/rapports.js';
 import { initSchema } from './schema.js';
 
 /** Racine du dépôt (le module vit dans src/), d'où sont servis index.html et public/. */
@@ -99,6 +100,7 @@ export function createApp({ db } = {}) {
   app.use('/api', createFacturesRouter());
   app.use('/api/chantiers', createChantiersRouter());
   app.use('/api', createJournalRouter());
+  app.use('/api', createRapportsRouter());
 
   // Route API inconnue : 404 JSON, jamais une page HTML d'erreur (exigence 12).
   app.use('/api', (_req, res) => {

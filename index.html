@@ -77,6 +77,25 @@
         <article id="facture-contenu" class="facture__corps"></article>
       </section>
     </section>
+    <!-- Journal d'un chantier : ouvert depuis « Journal et rapports » d'une carte (D1 : pas de 5e onglet) -->
+    <section class="vue" id="vue-journal" aria-labelledby="titre-journal" hidden>
+      <div class="vue__entete">
+        <button class="bouton bouton--discret" type="button" id="journal-retour">← Chantiers</button>
+        <h2 id="titre-journal">Journal</h2>
+        <div class="actions">
+          <button class="bouton bouton--principal" type="button" id="journal-ajouter-photos">📷 Ajouter des photos</button>
+          <button class="bouton" type="button" id="journal-ajouter-note">✎ Ajouter une note</button>
+        </div>
+      </div>
+      <div class="attente" id="journal-attente" hidden>
+        <p class="note" id="journal-attente-texte"></p>
+        <button class="bouton bouton--mini" type="button" id="journal-attente-voir">Voir et réessayer</button>
+      </div>
+      <p class="vide" id="journal-vide" hidden>Aucune photo ni note pour ce chantier. Touchez « 📷 Ajouter des photos » pour commencer.</p>
+      <ul class="fil" id="journal-fil"></ul>
+      <button class="bouton bouton--discret" type="button" id="journal-plus" hidden>Voir plus ancien</button>
+      <datalist id="journal-zones"></datalist>
+    </section>
   </main>
   <nav class="onglets" id="onglets" aria-label="Navigation principale">
     <button class="onglet" type="button" data-vue="chantiers" aria-selected="true" aria-controls="vue-chantiers"><span class="onglet__icone" aria-hidden="true">▣</span>Chantiers</button>
@@ -253,6 +272,66 @@
       </div>
       <label class="champ">Motif obligatoire *<input type="text" name="motif" id="audit-motif" required autocomplete="off"></label>
       <div class="dialogue__actions"><button class="bouton" type="button" data-fermer>Annuler</button><button class="bouton bouton--principal" type="submit">Valider</button></div>
+    </form>
+  </dialog>
+  <!-- Journal : ajout de photos (envoi une par une, compteur et « Réessayer ») -->
+  <dialog class="dialogue" id="dialogue-photos">
+    <form id="form-photos" class="formulaire">
+      <h2>Ajouter des photos</h2>
+      <label class="champ">Photos (appareil photo ou galerie)
+        <input type="file" name="photos" id="photos-fichiers" accept="image/*" multiple>
+      </label>
+      <label class="champ">Zone
+        <input type="text" name="zone" id="photos-zone" list="journal-zones" maxlength="60" autocomplete="off" placeholder="Ex. Façade, Étage 1">
+      </label>
+      <label class="champ">Légende
+        <input type="text" name="legende" id="photos-legende" maxlength="200" autocomplete="off">
+      </label>
+      <p class="compteur" id="photos-compteur" role="status" aria-live="polite"></p>
+      <ul class="envois" id="photos-envois"></ul>
+      <div class="dialogue__actions">
+        <button class="bouton" type="button" id="photos-fermer">Fermer</button>
+        <button class="bouton bouton--principal" type="submit" id="photos-envoyer">Envoyer les photos</button>
+      </div>
+    </form>
+  </dialog>
+  <!-- Journal : nouvelle note Travaux / Bloquant -->
+  <dialog class="dialogue" id="dialogue-note">
+    <form id="form-note" class="formulaire">
+      <h2>Ajouter une note</h2>
+      <fieldset class="choix">
+        <legend>Type</legend>
+        <label class="choix__option choix__option--travaux"><input type="radio" name="type" value="travaux" checked> Travaux</label>
+        <label class="choix__option choix__option--blocage"><input type="radio" name="type" value="blocage"> Bloquant</label>
+      </fieldset>
+      <label class="champ">Texte *
+        <textarea name="texte" id="note-texte" maxlength="1000" rows="4" required></textarea>
+      </label>
+      <p class="note" id="note-compteur">0 / 1000</p>
+      <label class="champ">Zone
+        <input type="text" name="zone" id="note-zone" list="journal-zones" maxlength="60" autocomplete="off">
+      </label>
+      <p class="note note--erreur" id="note-erreur" role="alert"></p>
+      <div class="dialogue__actions">
+        <button class="bouton" type="button" data-fermer>Annuler</button>
+        <button class="bouton bouton--principal" type="submit" id="note-enregistrer">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+  <!-- Journal : modifier la légende et la zone d'une photo -->
+  <dialog class="dialogue" id="dialogue-photo-modif">
+    <form id="form-photo-modif" class="formulaire">
+      <h2>Modifier la photo</h2>
+      <label class="champ">Légende
+        <input type="text" name="legende" id="modif-legende" maxlength="200" autocomplete="off">
+      </label>
+      <label class="champ">Zone
+        <input type="text" name="zone" id="modif-zone" list="journal-zones" maxlength="60" autocomplete="off">
+      </label>
+      <div class="dialogue__actions">
+        <button class="bouton" type="button" data-fermer>Annuler</button>
+        <button class="bouton bouton--principal" type="submit">Enregistrer</button>
+      </div>
     </form>
   </dialog>
   <template id="gabarit-ligne-facture">

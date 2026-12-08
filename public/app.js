@@ -6,6 +6,7 @@
  * d'environnement CURRENCY_SYMBOL, défaut GNF). Il est fixé au démarrage par
  * `definirDevise()` ; tant que la configuration n'est pas chargée, on affiche le
  * défaut pour ne jamais montrer un montant sans devise. */
+import './journal.js';
 export const DEVISE_PAR_DEFAUT = 'GNF';
 let devise = DEVISE_PAR_DEFAUT;
 const UNITES = ['sac', 'barre', 'm3', 'tonne', 'litre', 'piece', 'kg', 'metre', 'lot'];
@@ -118,6 +119,7 @@ async function chargerChantiers() {
       </div>
       <p class="carte__meta">${echapper(chantier.client_nom || 'Client inconnu')}${chantier.lieu ? ` · ${echapper(chantier.lieu)}` : ''}${chantier.date_debut ? ` · début ${echapper(chantier.date_debut)}` : ''}</p>
       <div class="actions">
+        <button class="bouton bouton--mini bouton--principal" type="button" data-journal-chantier="${chantier.id}" data-nom="${echapper(chantier.nom)}">Journal et rapports</button>
         <button class="bouton bouton--mini" type="button" data-detail-chantier="${chantier.id}">Consommations &amp; dépenses</button>
         ${chantier.statut === 'en_cours' ? `<button class="bouton bouton--mini" type="button" data-clore-chantier="${chantier.id}">Clôturer</button>` : ''}
       </div>

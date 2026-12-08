@@ -329,6 +329,90 @@ input[type="number"] {
 .dialogue__actions .bouton {
   flex: 1 1 45%;
 }
+/* Journal d'un chantier (H10) ------------------------------------------- */
+.fil, .envois {
+  display: grid; gap: var(--espace-3); grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.fil__note {
+  grid-column: 1 / -1;
+}
+.fil__photo {
+  padding: var(--espace-2); align-content: start;
+}
+.fil__lien {
+  display: block; min-height: var(--cible); min-width: var(--cible); border-radius: var(--espace-2);
+  overflow: hidden; background: var(--papier-3);
+}
+.fil__vignette {
+  display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--espace-2);
+}
+.fil__texte {
+  margin: 0; font-size: 15px; overflow-wrap: anywhere; white-space: pre-line;
+}
+.fil__photo .actions .bouton {
+  flex: 1 1 100%; padding: var(--espace-2);
+}
+.badge--source {
+  justify-self: start; white-space: normal;
+}
+.badge--exif {
+  background: var(--vert-clair); color: var(--vert); border-color: var(--vert);
+}
+.badge--ajout {
+  background: var(--papier-3); color: var(--encre-douce); border-color: var(--trait-fort);
+}
+.badge--travaux {
+  background: #eaf0fb; color: #1d4ed8; border-color: #93b4f5;
+}
+.badge--blocage {
+  background: var(--rouge-clair); color: var(--rouge); border-color: var(--rouge);
+}
+.badge--leve {
+  background: var(--vert-clair); color: var(--vert); border-color: var(--vert); white-space: normal;
+}
+.attente {
+  display: grid; gap: var(--espace-2); padding: var(--espace-3); border: 1px solid var(--rouge);
+  border-radius: var(--rayon); background: var(--rouge-clair);
+}
+.compteur {
+  margin: 0; font-family: var(--police-chiffres); font-weight: 700; color: var(--accent-fonce);
+}
+.envoi {
+  display: grid; gap: var(--espace-1); min-width: 0; padding: var(--espace-2); border: 1px solid var(--trait);
+  border-radius: var(--rayon);
+}
+.envoi--echec, .envoi--refus {
+  border-color: var(--rouge); background: var(--rouge-clair);
+}
+.envoi__vide {
+  display: grid; place-items: center; aspect-ratio: 1; font-size: 28px; background: var(--papier-3);
+}
+.choix {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--espace-2); border: 0;
+}
+.choix legend {
+  padding: 0; margin-bottom: var(--espace-1); font-size: 14px; font-weight: 600; color: var(--encre-douce);
+}
+.choix__option {
+  min-height: var(--cible); min-width: var(--cible); display: flex; align-items: center; justify-content: center;
+  gap: var(--espace-2); padding: var(--espace-3); border: 2px solid var(--trait-fort); border-radius: var(--rayon);
+  font-weight: 700; cursor: pointer; touch-action: manipulation;
+}
+.choix__option input {
+  width: auto; min-height: 0; margin: 0;
+}
+.choix__option--travaux:has(input:checked) {
+  border-color: #1d4ed8; background: #eaf0fb; color: #1d4ed8;
+}
+.choix__option--blocage:has(input:checked) {
+  border-color: var(--rouge); background: var(--rouge-clair); color: var(--rouge);
+}
+.note--erreur {
+  color: var(--rouge); font-weight: 600;
+}
+.note--erreur:empty {
+  display: none;
+}
 /* Barre d'onglets persistante -------------------------------------------- */
 .onglets {
   position: fixed; inset: auto 0 0 0; z-index: 4; display: grid;

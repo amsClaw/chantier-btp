@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cahier de recette — chantier-btp, lot 2 (H14)</title>
+<style>
+  :root { --encre: #1f2328; --doux: #59636e; --fond: #f6f4ef; --carte: #fff; --accent: #c2410c; --ok: #1a7f37; --bord: #d8d4cc; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--encre); background: var(--fond); }
+  main { max-width: 760px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 1.45rem; line-height: 1.25; margin: 8px 0 4px; }
+  h2 { font-size: 1.2rem; margin: 28px 0 10px; border-bottom: 2px solid var(--accent); padding-bottom: 4px; }
+  p, li { overflow-wrap: anywhere; }
+  .sous-titre { color: var(--doux); margin: 0 0 12px; }
+  .encadre { background: var(--carte); border: 1px solid var(--bord); border-left: 5px solid var(--accent); border-radius: 8px; padding: 12px 14px; margin: 12px 0; }
+  code, kbd { font: 0.92em ui-monospace, Menlo, Consolas, monospace; background: #ece8df; border-radius: 4px; padding: 1px 5px; }
+  pre { background: #1f2328; color: #f6f4ef; border-radius: 8px; padding: 12px; overflow-x: auto; font-size: 0.9rem; }
+  ol.etapes > li { margin-bottom: 8px; }
+  .cas { background: var(--carte); border: 1px solid var(--bord); border-radius: 10px; padding: 12px 14px; margin: 12px 0; }
+  .cas h3 { font-size: 1.05rem; margin: 0 0 6px; }
+  .cas p { margin: 6px 0; }
+  .etiquette { display: inline-block; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--doux); min-width: 5.5em; }
+  .attendu { color: var(--ok); }
+  label.coche { display: flex; align-items: center; gap: 10px; margin-top: 8px; min-height: 44px; font-weight: 600; cursor: pointer; }
+  label.coche input { width: 26px; height: 26px; accent-color: var(--ok); }
+  .phrase { font-size: 1.1rem; font-weight: 700; background: #fff7ed; border: 2px dashed var(--accent); border-radius: 8px; padding: 12px; text-align: center; }
+  footer { color: var(--doux); font-size: 0.85rem; margin: 32px 0 16px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Cahier de recette — Rapport de chantier (lot 2)</h1>
+<p class="sous-titre">Projet <strong>chantier-btp</strong> · histoire H14 · environ 20 minutes · sur votre téléphone et votre Mac</p>
+
+<div class="encadre">
+  <strong>Ce que vous allez vérifier :</strong> qu'un chef de chantier peut, depuis son téléphone, ajouter des
+  photos et des notes au journal d'un chantier, en tirer un rapport, le valider, l'envoyer au client par
+  WhatsApp et prouver plus tard que le PDF n'a pas été modifié. Une vidéo du parcours complet est jointe à
+  la revue : regardez-la d'abord (2 minutes).
+</div>
+
+<h2>1. Lancer l'application (une seule fois, 5 minutes)</h2>
+<ol class="etapes">
+  <li>Sur le Mac, ouvrez l'application <strong>Terminal</strong> (Spotlight : <kbd>⌘ Espace</kbd>, tapez « Terminal »).</li>
+  <li>Copiez-collez ces lignes, une par une, en appuyant sur Entrée après chacune :
+<pre>cd ~/projets/chantier-btp
+npm install
+npm run seed -- --force
+npm start</pre>
+    <code>npm install</code> prend environ une minute la première fois. <code>npm run seed -- --force</code> remplace la base
+    par les <strong>données de démonstration</strong> (toutes fictives) en quelques secondes : il affiche
+    « Base de démonstration prête » et « RAP-2026-0001 … validé par Mamadou Camara ».
+    <code>npm start</code> affiche « Serveur démarré sur http://localhost:8080 » : <strong>laissez cette fenêtre ouverte</strong>
+    pendant toute la recette.</li>
+  <li>Trouvez l'adresse du Mac sur le réseau : ouvrez une <strong>deuxième</strong> fenêtre de Terminal (<kbd>⌘ N</kbd>) et tapez
+    <code>ipconfig getifaddr en0</code>. Vous obtenez par exemple <code>192.168.1.23</code>.</li>
+  <li>Sur le téléphone, <strong>connecté au même Wi-Fi que le Mac</strong>, ouvrez le navigateur et allez à
+    <code>http://192.168.1.23:8080</code> (avec votre adresse). La liste des chantiers s'affiche.</li>
+</ol>
+<div class="encadre">
+  <strong>Identifiants :</strong> aucun. L'application n'a <strong>pas de compte ni de mot de passe</strong> (décision du lot 1) :
+  la page s'ouvre directement. Le chantier de démonstration à utiliser est <strong>« Résidence Palmeraie »</strong>
+  (client « Société Immobilière Kaba », téléphone fictif +224 622 45 18 07).
+  Pour recommencer la recette de zéro : <kbd>Ctrl C</kbd> dans la fenêtre du serveur, puis de nouveau
+  <code>npm run seed -- --force</code> et <code>npm start</code>.
+</div>
+
+<h2>2. Les 10 cas à vérifier</h2>
+<p>Faites-les dans l'ordre. Cochez la case quand le résultat est celui attendu. Sinon, notez le numéro du cas et ce que vous voyez.</p>
+
+<section class="cas">
+  <h3>Cas 1 — Ajouter 2 photos depuis le téléphone</h3>
+  <p><span class="etiquette">Action</span> Onglet <strong>Chantiers</strong> → carte « Résidence Palmeraie » → <strong>Journal et rapports</strong> →
+    <strong>📷 Ajouter des photos</strong> → choisissez 2 photos de votre galerie → <strong>Envoyer les photos</strong>.</p>
+  <p class="attendu"><span class="etiquette">Attendu</span> Les photos partent une par une : le compteur affiche « 1 / 2 envoyées » puis
+    « 2 / 2 envoyées » (c'est rapide), la fenêtre se ferme, le bandeau du haut dit « Photos ajoutées au journal »
+    et les 2 photos apparaissent dans le fil.</p>
+  <label class="coche"><input type="checkbox"> Conforme</label>
+</section>
+
+<section class="cas">
+  <h3>Cas 2 — Date de la photo ou date d'ajout</h3>
+  <p><span class="etiquette">Action</span> Prenez une photo avec l'appareil photo du téléphone, faites aussi une capture d'écran, puis ajoutez les deux
+    au journal (comme au cas 1).</p>
+  <p class="attendu"><span class="etiquette">Attendu</span> La photo prise par le téléphone porte le badge « date de la photo » ; la capture d'écran porte
+    « date d'ajout ». (Dans les données de démo, les photos « Façade principale » et « Ferraillage » affichent
+    aussi « Position relevée par la photo : 9.70…, -13.38… ».)</p>
+  <label class="coche"><input type="checkbox"> Conforme</label>
+</section>
+
+<section class="cas">
+  <h3>Cas 3 — Réseau coupé pendant un envoi</h3>
+  <p><span class="etiquette">Action</span> Ouvrez <strong>📷 Ajouter des photos</strong>, choisissez 1 photo, puis <strong>coupez le Wi-Fi du téléphone</strong>
+    (et les données mobiles) <strong>avant</strong> de toucher <strong>Envoyer les photos</strong>. Ensuite, remettez le Wi-Fi et touchez <strong>Réessayer</strong>.</p>
+  <p class="attendu"><span class="etiquette">Attendu</span> Sans réseau, la photo reste affichée « Non envoyée — Connexion impossible… » avec un bouton
+    <strong>Réessayer</strong>. Après Réessayer, elle passe à « Envoyée » et n'apparaît <strong>qu'une seule fois</strong> dans le fil.</p>
+  <label class="coche"><input type="checkbox"> Conforme</label>
+</section>
+
+<section class="cas">
+  <h3>Cas 4 — Un point bloquant, puis levé</h3>
+  <p><span class="etiquette">Action</span> <strong>✎ Ajouter une note</strong> → choisissez <strong>Bloquant</strong> → écrivez « Grue en panne » → <strong>Enregistrer</strong>.
+    Sur la note, touchez <strong>Marquer comme levé</strong>.</p>
+  <p class="attendu"><span class="etiquette">Attendu</span> La note apparaît avec le badge rouge « Bloquant ». Après le clic, le bouton disparaît et la
+    note affiche « Levé le <em>date</em> à <em>heure</em> ».</p>
+  <label class="coche"><input type="checkbox"> Conforme</label>
+</section>
+
+<section class="cas">
+  <h3>Cas 5 — Préparer le rapport</h3>
+  <p><span class="etiquette">Action</span> En bas de l'écran Journal, bloc <strong>Rapports</strong> : vous voyez déjà « RAP-2026-0001 » marqué « Envoyé »
+    (rapport de démo). Touchez <strong>Préparer le rapport</strong>.</p>
+  <p class="attendu"><span class="etiquette">Attendu</span> Le rapport s'affiche, dans cet ordre : Avancement, Travaux réalisés, Points bloquants,
+    Matériaux utilisés (avec la ligne « <strong>Ciment CIM II 42,5 — 35 sac</strong> », reprise du stock), Photos
+    regroupées par zone (« Étage 1 », « Façade », puis « Sans zone »). La période commence le lendemain du
+    rapport RAP-2026-0001.</p>
+  <label class="coche"><input type="checkbox"> Conforme</label>
+</section>
+
+<section class="cas">
+  <h3>Cas 6 — Régler le rapport</h3>
+  <p><span class="etiquette">Action</span> Sous une photo, décochez <strong>Dans le rapport</strong>. Puis, en haut, mettez <strong>Avancement (%)</strong> à 60 et
+    touchez ailleurs sur l'écran.</p>
+  <p class="attendu"><span class="etiquette">Attendu</span> Le bandeau dit « Enregistré » ; la case reste décochée ; la barre d'avancement se remplit
+    et la section Avancement affiche « 60 % ».</p>
+  <label class="coche"><input type="checkbox"> Conforme</label>
+</section>
+
+<section class="cas">
+  <h3>Cas 7 — Valider avec son nom</h3>
+  <p><span class="etiquette">Action</span> Touchez <strong>Valider le rapport</strong> → écrivez votre nom → <strong>Je valide</strong>.</p>
+  <p class="attendu"><span class="etiquette">Attendu</span> Le rapport reçoit le numéro <strong>RAP-2026-0002</strong> (l'année en cours), la mention « Validé par
+    <em>votre nom</em> le … » s'affiche, et il n'y a <strong>plus aucun champ ni case modifiable</strong>. La photo décochée
+    n'y figure pas.</p>
+  <label class="coche"><input type="checkbox"> Conforme</label>
+</section>
+
+<section class="cas">
+  <h3>Cas 8 — Télécharger le PDF et l'ouvrir</h3>
+  <p><span class="etiquette">Action</span> Dans l'encadré « Envoyer au client », étape 1 : <strong>Télécharger le PDF</strong> (ou <strong>Partager le PDF</strong>
+    selon le téléphone), puis ouvrez le fichier.</p>
+  <p class="attendu"><span class="etiquette">Attendu</span> Un PDF lisible : en-tête du chantier, sections, photos, et en pied de chaque page
+    « RAP-… — validé par <em>votre nom</em> le … — page 1/… ».</p>
+  <label class="coche"><input type="checkbox"> Conforme</label>
+</section>
+
+<section class="cas">
+  <h3>Cas 9 — Envoyer par WhatsApp et le noter</h3>
+  <p><span class="etiquette">Action</span> Étape 2 : <strong>Ouvrir WhatsApp</strong>. Revenez dans l'application (<strong>n'envoyez rien</strong> : le numéro
+    du client est fictif). Étape 3 : <strong>J'ai envoyé le rapport</strong> → laissez « WhatsApp » → <strong>Noter l'envoi</strong>.</p>
+  <p class="attendu"><span class="etiquette">Attendu</span> WhatsApp s'ouvre sur le numéro +224 622 45 18 07 avec un message prérempli
+    (« Bonjour, voici le rapport de chantier RAP-… »). Après « Noter l'envoi », la trace affiche
+    « Envoyé le <em>date</em> à <em>heure</em> (WhatsApp) » et la liste « Envois » contient une ligne.</p>
+  <label class="coche"><input type="checkbox"> Conforme</label>
+</section>
+
+<section class="cas">
+  <h3>Cas 10 — Vérifier un PDF</h3>
+  <p><span class="etiquette">Action</span> <strong>← Journal</strong> → <strong>Vérifier un PDF</strong> → <strong>Choisir le PDF</strong> → le PDF téléchargé au cas 8.
+    Puis recommencez avec un autre PDF (par exemple une facture : onglet <strong>Factures</strong> → <strong>Voir / imprimer</strong> →
+    <strong>Imprimer / PDF</strong> → enregistrer en PDF ; ou n'importe quel PDF du téléphone).</p>
+  <p class="attendu"><span class="etiquette">Attendu</span> Avec le rapport : « ✅ Ce PDF est le rapport RAP-2026-0002 du chantier Résidence Palmeraie,
+    validé par … le …, non modifié. Envoyé le … (WhatsApp). » Avec l'autre PDF : « ❌ Ce PDF ne correspond à
+    aucun rapport validé… ». (Le cas « un seul octet modifié » est prouvé par le test automatique.)</p>
+  <label class="coche"><input type="checkbox"> Conforme</label>
+</section>
+
+<section class="cas">
+  <h3>Facultatif — Faire un rapport corrigé</h3>
+  <p><span class="etiquette">Action</span> Ouvrez RAP-2026-0002 → <strong>Faire un rapport corrigé</strong> → confirmez → validez le nouveau brouillon.</p>
+  <p class="attendu"><span class="etiquette">Attendu</span> Un nouveau numéro (RAP-2026-0003) ; dans le bloc Rapports, l'ancien affiche
+    « Remplacé par RAP-2026-0003 ».</p>
+  <label class="coche"><input type="checkbox"> Conforme</label>
+</section>
+
+<h2>3. Ce qui est volontairement absent</h2>
+<p>Ces points ne sont pas des défauts : ils sont hors du périmètre du lot 2.</p>
+<ul>
+  <li><strong>Pas d'envoi automatique</strong> : c'est vous qui envoyez sur WhatsApp. « Envoyé le … » veut dire « déclaré envoyé ».</li>
+  <li><strong>Pas de compte</strong> : « validé par » est le nom que vous tapez ; rien ne prouve qui a validé.</li>
+  <li><strong>Pas de mode hors ligne complet</strong> : sans aucun réseau, on ne peut rien ajouter (on peut réessayer ensuite).</li>
+  <li>Pas de signature électronique ni d'horodatage certifié ; pas de suppression de photo ou de note (on retire, on lève).</li>
+  <li>Pas d'IA, pas de carte pour les positions GPS, pas de vidéos, pas de logo ni de mise en page personnalisée.</li>
+  <li>Les photos de démonstration sont des <strong>dessins</strong> marqués « Photo de démonstration » : c'est voulu.</li>
+  <li>Les heures affichées sont celles du serveur (le Mac).</li>
+</ul>
+
+<h2>4. Comment répondre</h2>
+<p>Si tous les cas sont conformes, écrivez exactement :</p>
+<p class="phrase">je valide H14 du projet chantier-btp</p>
+<p>Sinon, décrivez le problème en donnant le <strong>numéro du cas</strong> (par exemple : « Cas 6 : l'avancement reste à 35 % »).
+  Une capture d'écran aide beaucoup.</p>
+
+<footer>Cahier autonome : aucune ressource externe, lisible hors ligne. Données entièrement fictives.</footer>
+</main>
+</body>
+</html>

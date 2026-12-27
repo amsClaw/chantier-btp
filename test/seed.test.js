@@ -7,7 +7,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
+import { once } from 'node:events';
+
 import { openDatabase } from '../src/db.js';
+import { startServer } from '../src/server.js';
 
 const executer = promisify(execFile);
 const RACINE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -174,4 +177,70 @@ test('le seed respecte CURRENCY_SYMBOL (le règlement de démo suit la devise de
   } finally {
     db.close();
   }
+});
+
+/** Date `AAAA-MM-JJ` décalée de `n` jours (même calcul que `jour()` du seed). */
+function jourRelatif(n) {
+  const d = new Date();
+  d.setDate(d.getDate() + n);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+test('lot 2 : journal, sorties récentes et rapport validé et envoyé pour « Résidence Palmeraie »', async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'chantier-btp-seed-lot2-'));
+  const dbPath = path.join(dir, 'chantier.sqlite');
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+
+  const sortie = await lancerSeed(dbPath);
+  assert.match(sortie, /RAP-\d{4}-0001 .*validé par Mamadou Camara, 1 envoi WhatsApp/);
+
+  const db = openDatabase(dbPath);
+  try {
+    const { id } = db.prepare("SELECT id FROM chantiers WHERE nom = 'Résidence Palmeraie'").get();
+    // 35 sacs de ciment sortis sur les 7 derniers jours, 3 sorties récentes au total.
+    const recentes = db.prepare(
+      `SELECT a.nom, m.quantite FROM mouvements_stock m JOIN articles a ON a.id = m.article_id
+        WHERE m.chantier_id = ? AND m.type = 'sortie' AND m.date_mouvement >= ?`,
+    ).all(id, jourRelatif(-7));
+    assert.equal(recentes.length, 3);
+    assert.equal(recentes.filter((s) => s.nom.startsWith('Ciment')).reduce((n, s) => n + s.quantite, 0), 35);
+
+    // 5 photos : zones Façade ×2, Étage 1 ×2, sans zone ×1 ; 3 datées « photo » (2 avec position).
+    const photos = db.prepare('SELECT zone, source_date, prise_le, lat, lon FROM photos_chantier WHERE chantier_id = ? ORDER BY id').all(id);
+    assert.equal(photos.length, 5);
+    assert.deepEqual(photos.map((p) => p.zone), ['Façade', 'Étage 1', 'Étage 1', 'Façade', null]);
+    assert.deepEqual(photos.map((p) => p.source_date), ['photo', 'photo', 'photo', 'ajout', 'ajout']);
+    assert.equal(photos.filter((p) => p.lat !== null && p.lon !== null).length, 2);
+    // prise_le relatif au jour du lancement, pas la date figée dans l'EXIF du fichier.
+    assert.equal(photos[0].prise_le.slice(0, 10), jourRelatif(-5));
+
+    const notes = db.prepare('SELECT type, levee_le FROM notes_chantier WHERE chantier_id = ?').all(id);
+    assert.equal(notes.filter((n) => n.type === 'travaux').length, 3);
+    assert.equal(notes.filter((n) => n.type === 'blocage').length, 2);
+    assert.equal(notes.filter((n) => n.type === 'blocage' && n.levee_le !== null).length, 1);
+
+    // Un rapport validé et envoyé, sur une période ancienne.
+    const rapports = db.prepare('SELECT id, statut, au, valide_par, empreinte FROM rapports_chantier WHERE chantier_id = ?').all(id);
+    assert.equal(rapports.length, 1);
+    assert.equal(rapports[0].statut, 'valide');
+    assert.equal(rapports[0].valide_par, 'Mamadou Camara');
+    assert.equal(rapports[0].au, jourRelatif(-14));
+    assert.match(rapports[0].empreinte, /^[0-9a-f]{64}$/);
+    const envois = db.prepare('SELECT canal FROM envois_rapport WHERE rapport_id = ?').all(rapports[0].id);
+    assert.deepEqual(envois.map((e) => e.canal), ['whatsapp']);
+  } finally {
+    db.close();
+  }
+
+  // Le journal récent est prêt pour un NOUVEAU rapport : tout y entre, ciment compris.
+  const instance = startServer({ port: 0, dbPath });
+  t.after(() => instance.close());
+  if (!instance.server.listening) await once(instance.server, 'listening');
+  const reponse = await fetch(`${instance.url}/api/chantiers/1/rapports`, { method: 'POST' });
+  assert.equal(reponse.status, 201);
+  const nouveau = await reponse.json();
+  assert.equal(nouveau.du, jourRelatif(-13));
+  assert.deepEqual(nouveau.contenu.compte, { photos: 5, notes: 5 });
+  assert.deepEqual(nouveau.contenu.materiaux.find((m) => m.article.startsWith('Ciment')), { article: 'Ciment CIM II 42,5', unite: 'sac', quantite: 35 });
+  assert.deepEqual(nouveau.contenu.photos_par_zone.map((z) => z.zone), ['Étage 1', 'Façade', 'Sans zone']);
 });

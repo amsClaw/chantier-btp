@@ -91,12 +91,25 @@ Devise affichée (CURRENCY_SYMBOL) : GNF
   mouvements_stock : 15
   transactions_caisse : 7
   factures : FAC-2026-0001 — partielle (5000000 réglés sur 12500000) | FAC-2026-0002 — en_attente
+  rapport_valide : RAP-2026-0001 (du 2026-11-12 au 2026-12-13, validé par Mamadou Camara, 1 envoi WhatsApp)
+  journal : 5 photos, 3 notes Travaux, 2 Bloquant (1 levé)
+  sorties_recentes : 3
 ```
+
+Lot 2 (`scripts/demo-lot2.js`, appelé par `remplirBase`) : pour « Résidence Palmeraie »,
+un rapport **validé et envoyé** sur une période ancienne (du début du chantier à J-14),
+puis 3 sorties de stock récentes (35 sacs de ciment et 30 barres sur les 7 derniers jours),
+les 5 photos fictives de `scripts/demo/photos/` (dessins marqués « Photo de démonstration »,
+zones « Façade », « Étage 1 » et sans zone ; 2 avec date et position fictive près de Coyah,
+1 avec date seule, 2 sans EXIF), 3 notes Travaux et 2 Bloquant dont 1 levé. Les dates sont
+**relatives au jour du lancement** : « Préparer le rapport » trouve tout le journal récent,
+quel que soit le jour de la démonstration. Les photos se refont avec
+`node scripts/demo/fabriquer-photos.cjs` (canvas de Chromium, sans réseau).
 
 État consultable ensuite via `npm start` (relevé réel sur la base de démo) :
 
 - solde de caisse : `{"solde":16920000,"total_entrees":23000000,"total_sorties":6080000}`
-- stock : Ciment 160 sacs, Fer à béton 140 barres, Sable 28 m³, Gravier 21 m³,
+- stock : Ciment 125 sacs, Fer à béton 110 barres, Sable 28 m³, Gravier 21 m³,
   Parpaings 750 pièces, Gasoil 180 litres
 - factures : `FAC-2026-0001` partielle, 12 500 000 au total, 7 500 000 restant à
   payer · `FAC-2026-0002` en attente, 4 800 000
@@ -121,6 +134,68 @@ Devise affichée (CURRENCY_SYMBOL) : GNF
    mise en page pour un A4 propre (navigation et boutons masqués via `@media print`).
 7. Ergonomie : cibles tactiles ≥ 44 px, champs numériques avec pavé `inputmode="numeric"`,
    aucun défilement horizontal en 375 × 667 px (iPhone SE).
+
+## Rapport de chantier (lot 2)
+
+Le lot 2 permet au chef de chantier de tenir un **journal** (photos et notes prises sur le
+téléphone) et d'en tirer un **rapport** à envoyer au client, en PDF, dont on peut prouver
+qu'il n'a pas été modifié. Tout se passe depuis la carte du chantier : il n'y a pas d'onglet
+de plus.
+
+1. **Carte du chantier.** Onglet **Chantiers** → sur la carte du chantier, toucher
+   **Journal et rapports**. L'écran affiche « Journal — *nom du chantier* », les boutons
+   **📷 Ajouter des photos** et **✎ Ajouter une note**, le fil (photos et notes, la plus
+   récente en haut) et, en bas, le bloc **Rapports**.
+2. **Journal — ajouter des photos.** Toucher **📷 Ajouter des photos**, choisir une ou
+   plusieurs photos (appareil photo ou galerie), indiquer si besoin une **zone** (« Façade »,
+   « Étage 1 »…) et une **légende**, puis **Envoyer les photos**. Les photos partent **une par
+   une** : le compteur affiche « 1 / 2 envoyées », puis « 2 / 2 envoyées », la fenêtre se ferme
+   et le bandeau du haut dit « Photos ajoutées au journal ». Chaque photo porte un badge :
+   **date de la photo** (date lue dans la photo prise par le téléphone) ou **date d'ajout**
+   (capture d'écran, photo reçue par WhatsApp…). Si le réseau coupe, la photo reste affichée
+   « Non envoyée » avec **Réessayer** : la renvoyer ne crée jamais de doublon.
+3. **Journal — ajouter une note.** Toucher **✎ Ajouter une note**, choisir **Travaux** ou
+   **Bloquant**, écrire le texte (1 000 caractères au plus), **Enregistrer**. Une note
+   Bloquant porte le bouton **Marquer comme levé** ; une fois levée, elle affiche
+   « Levé le … ».
+4. **Préparer le rapport.** Dans le bloc **Rapports**, toucher **Préparer le rapport** (ou
+   **Reprendre le brouillon** s'il y en a déjà un). La période proposée commence le lendemain
+   du dernier rapport validé et finit aujourd'hui. L'écran montre le rapport tel que le client
+   le verra, dans cet ordre : Avancement, Travaux réalisés, Points bloquants, Matériaux
+   utilisés (repris des sorties de stock du chantier), Photos regroupées par zone.
+5. **Relire et régler.** On peut changer la période, saisir l'**avancement** (en %), écrire
+   un **mot du chef**, et **décocher** une photo ou une note pour la sortir du rapport. Chaque
+   réglage est enregistré dès qu'on quitte le champ (« Enregistré » dans le bandeau) et
+   l'aperçu suit.
+6. **Valider.** Toucher **Valider le rapport**, écrire son nom, **Je valide**. Le rapport
+   reçoit un numéro (`RAP-2026-0002`…), son PDF est fabriqué, et **plus rien n'est
+   modifiable**. Pour corriger une erreur : **Faire un rapport corrigé** ; l'ancien reste
+   consultable et sera marqué « Remplacé par … ».
+7. **Envoyer, en 3 étapes.** ① **Télécharger le PDF** (ou **Partager le PDF** sur un
+   téléphone qui le permet) ; ② **Ouvrir WhatsApp** : la conversation du client s'ouvre avec
+   un message prérempli, on y joint le PDF et on l'envoie soi-même ; ③ **J'ai envoyé le
+   rapport** : on choisit le canal, et la trace « Envoyé le … (WhatsApp) » s'affiche.
+8. **Vérifier un PDF.** Dans le bloc **Rapports**, toucher **Vérifier un PDF** puis
+   **Choisir le PDF**. Réponse ✅ : « Ce PDF est le rapport RAP-… du chantier …, validé par
+   … le …, non modifié », avec les envois notés. Réponse ❌ : le PDF a été modifié, ou ne
+   vient pas de l'application.
+
+### Ce que le lot 2 ne fait pas
+
+- **Pas d'envoi automatique** : l'application prépare le PDF et le message WhatsApp, mais
+  c'est vous qui envoyez. « Envoyé le … » veut dire « **déclaré** envoyé » par vous.
+- **Le validateur est le nom saisi** : il n'y a pas de comptes, rien ne prouve qui a validé.
+  La preuve porte sur le contenu et la date du rapport, pas sur la personne.
+- **Pas de mode hors ligne complet** : sans aucune connexion au serveur, on ne peut rien
+  ajouter (la connexion faible est gérée : photos réduites, envoi une par une, Réessayer).
+- **Pas de signature électronique ni d'horodatage certifié** par un tiers.
+- **Pas de suppression** : on retire une photo du journal, on lève un bloquant ; une note ne
+  se modifie pas.
+- Pas d'IA, pas de carte pour les positions GPS (coordonnées affichées en clair), pas de
+  vidéos, pas de logo ni de mise en page personnalisée, pas de rapport multi-chantiers.
+- Les heures affichées sont celles du serveur.
+
+Recette pas à pas : [`CAHIER_DE_RECETTE.html`](CAHIER_DE_RECETTE.html).
 
 ## Sauvegarde
 
@@ -159,20 +234,23 @@ Les scénarios de `docs/SPEC.md` sont rejoués automatiquement contre le vrai se
 ## Tests
 
 ```bash
-npm test          # node --test : 77 tests, 0 échec
+npm test          # node --test : 150 tests, 0 échec
 ```
 
-- `test/health.test.js`, `test/db.test.js` — démarrage, `/health`, base SQLite auto-créée.
-- `test/chantiers.test.js`, `test/stock.test.js`, `test/caisse.test.js`,
-  `test/factures.test.js` — API par domaine et valeurs métier exactes.
-- `test/ui.test.js` — page unique servie, 4 onglets, cibles 44 px, règle d'impression,
-  échappement HTML, formatage des montants.
-- `test/config.test.js` — `CURRENCY_SYMBOL` (défaut, substitution dans la page,
-  `/api/config`), `PORT`, `DB_PATH`, absence de chemin absolu dans les sources.
-- `test/errors.test.js` — `400` JSON sur saisie malformée, `404` JSON sur route
-  inconnue, `500` JSON sans fuite technique ni arrêt du processus.
-- `test/seed.test.js` — contenu de la base de démonstration, ré-exécution « base propre ».
-- `test/recette.test.js` — les trois scénarios holdout ci-dessus.
+| Fichier | Ce qu'il vérifie |
+| --- | --- |
+| `test/health.test.js`, `test/db.test.js` | démarrage, `/health`, base SQLite auto-créée |
+| `test/chantiers.test.js`, `test/stock.test.js`, `test/caisse.test.js`, `test/factures.test.js`, `test/audit.test.js` | API du lot 1 par domaine, valeurs métier exactes, historique |
+| `test/ui.test.js` | page unique, 4 onglets, cibles 44 px, impression, échappement, montants |
+| `test/config.test.js` | `CURRENCY_SYMBOL`, `PORT`, `DB_PATH`, aucun chemin absolu dans les sources |
+| `test/errors.test.js` | `400`/`404`/`500` en JSON, sans arrêt du processus |
+| `test/seed.test.js` | base de démonstration (lot 1 et lot 2 : journal, 35 sacs, rapport validé et envoyé, prochain rapport prêt) |
+| `test/recette.test.js` | les trois scénarios holdout du lot 1 |
+| `test/journal.test.js`, `test/ui-journal.test.js` | lot 2 : lecteur EXIF, photos (clé anti-double, date plausible), notes, écran Journal |
+| `test/rapports.test.js`, `test/ui-rapports.test.js` | lot 2 : montage du rapport, réglages, validation figée, écrans Rapport |
+| `test/preuve.test.js` | lot 2 : PDF, empreinte SHA-256, envois notés, « Vérifier un PDF » |
+| `test/recette-lot2.test.js` | lot 2 de bout en bout par l'API (photos → PDF vérifié) + holdouts : même clé, date EXIF 2031, `PATCH` après validation `409`, PDF modifié d'un octet non reconnu, `/health` |
+| `tests/e2e-video/parcours.cjs` (hors `npm test`) | parcours filmé à 375 × 667 dans Chromium : `URL_APP=http://localhost:8080 node tests/e2e-video/parcours.cjs` |
 
 ## Robustesse
 

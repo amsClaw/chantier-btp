@@ -4,6 +4,7 @@
  * un échec garde la photo à l'écran avec « Réessayer », qui renvoie la même clé. */
 import { lireExif } from './exif.js';
 import { echapper } from './app.js';
+import { chargerBlocRapports } from './rapports.js';
 
 const LECTURE_EXIF = 128 * 1024;
 const PHOTO = { cote: 1280, qualite: 0.7 };
@@ -65,7 +66,7 @@ export async function ouvrirJournal(id, nom) {
   $('#titre-journal').textContent = `Journal — ${etat.nom}`;
   $('#journal-fil').innerHTML = '';
   window.scrollTo({ top: 0 });
-  await Promise.all([chargerFil(), chargerZones()]).catch((erreur) => signaler(erreur.message, 'erreur'));
+  await Promise.all([chargerFil(), chargerZones(), chargerBlocRapports(id)]).catch((erreur) => signaler(erreur.message, 'erreur'));
 }
 
 async function chargerZones() {

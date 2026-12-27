@@ -407,6 +407,97 @@ input[type="number"] {
 .choix__option--blocage:has(input:checked) {
   border-color: var(--rouge); background: var(--rouge-clair); color: var(--rouge);
 }
+/* Rapports d'un chantier (H13) ------------------------------------------- */
+.rapports {
+  display: grid; gap: var(--espace-3); padding-top: var(--espace-3); border-top: 2px solid var(--trait);
+}
+.rapports h2 {
+  font-size: 16px;
+}
+.rapport__trace {
+  margin: 0; font-size: 13px; color: var(--encre-douce);
+}
+.badge--brouillon {
+  background: var(--papier-3); color: var(--encre-douce); border-color: var(--trait-fort);
+}
+.badge--valide {
+  background: var(--accent-clair); color: var(--accent-fonce); border-color: var(--accent);
+}
+.badge--envoye {
+  background: var(--vert-clair); color: var(--vert); border-color: var(--vert);
+}
+.badge--remplace {
+  background: var(--rouge-clair); color: var(--rouge); border-color: var(--rouge);
+}
+.rapport__reglages {
+  display: grid; gap: var(--espace-3);
+}
+.rapport__champs {
+  display: grid; gap: var(--espace-2); border: 0;
+}
+.rapport__duo {
+  display: grid; gap: var(--espace-2);
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+}
+.inclusion {
+  min-height: var(--cible); min-width: var(--cible); display: flex; align-items: center;
+  gap: var(--espace-2); padding: var(--espace-2); border: 1px solid var(--trait);
+  border-radius: var(--espace-2); font-weight: 600; cursor: pointer; touch-action: manipulation;
+}
+.inclusion input {
+  width: auto; min-height: 0; margin: 0;
+}
+.apercu {
+  display: grid; gap: var(--espace-2); padding: var(--espace-4); background: var(--papier-2);
+  border: 1px solid var(--trait); border-radius: var(--rayon); min-width: 0;
+}
+.apercu h3 {
+  font-size: 15px; margin-top: var(--espace-2);
+}
+.apercu h4 {
+  margin: 0; font-size: 14px; color: var(--encre-douce);
+}
+.apercu__photos {
+  display: grid; gap: var(--espace-2); grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.apercu__photo {
+  padding: var(--espace-2); align-content: start; min-width: 0;
+}
+.rapport__entete {
+  display: grid; gap: var(--espace-1); padding-bottom: var(--espace-3);
+  border-bottom: 2px solid var(--encre);
+}
+.rapport__numero {
+  margin: 0; font-family: var(--police-chiffres); font-size: 18px; font-weight: 700;
+}
+.encadre {
+  display: grid; gap: var(--espace-3); padding: var(--espace-4); background: var(--accent-clair);
+  border: 1px solid var(--accent); border-radius: var(--rayon);
+}
+.encadre h3 {
+  font-size: 16px;
+}
+.etapes {
+  display: grid; gap: var(--espace-2); list-style: none;
+}
+.etapes li {
+  min-width: 0;
+}
+.etapes .bouton {
+  justify-content: flex-start; text-align: left; width: 100%;
+}
+.verification {
+  margin: 0; padding: var(--espace-3); border-radius: var(--espace-2); font-size: 16px; font-weight: 600;
+}
+.verification:empty {
+  display: none;
+}
+.verification--oui {
+  background: var(--vert-clair); color: var(--vert); border: 1px solid var(--vert);
+}
+.verification--non {
+  background: var(--rouge-clair); color: var(--rouge); border: 1px solid var(--rouge);
+}
 .note--erreur {
   color: var(--rouge); font-weight: 600;
 }

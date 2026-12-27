@@ -95,6 +95,25 @@
       <ul class="fil" id="journal-fil"></ul>
       <button class="bouton bouton--discret" type="button" id="journal-plus" hidden>Voir plus ancien</button>
       <datalist id="journal-zones"></datalist>
+      <!-- Bloc « Rapports » (H13) : liste et préparation du rapport de chantier -->
+      <section class="rapports" id="bloc-rapports" aria-labelledby="titre-rapports">
+        <h2 id="titre-rapports">Rapports</h2>
+        <p class="vide" id="rapports-vide" hidden>Aucun rapport pour ce chantier.</p>
+        <ul class="liste" id="liste-rapports"></ul>
+        <div class="actions">
+          <button class="bouton bouton--principal" type="button" id="rapport-preparer">Préparer le rapport</button>
+          <button class="bouton" type="button" id="rapport-verifier">Vérifier un PDF</button>
+        </div>
+        <p class="note note--erreur" id="rapports-erreur" role="alert"></p>
+      </section>
+    </section>
+    <!-- Écran Rapport d'un chantier (H13) : brouillon relu puis validé, ou rapport figé à envoyer -->
+    <section class="vue" id="vue-rapport" aria-labelledby="titre-rapport" hidden>
+      <div class="vue__entete">
+        <button class="bouton bouton--discret" type="button" id="rapport-retour">← Journal</button>
+        <h2 id="titre-rapport">Rapport</h2>
+      </div>
+      <div id="rapport-corps"></div>
     </section>
   </main>
   <nav class="onglets" id="onglets" aria-label="Navigation principale">
@@ -331,6 +350,54 @@
       <div class="dialogue__actions">
         <button class="bouton" type="button" data-fermer>Annuler</button>
         <button class="bouton bouton--principal" type="submit">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+  <!-- Rapport : validation (nom du validateur, figé ensuite) -->
+  <dialog class="dialogue" id="dialogue-validation">
+    <form id="form-validation" class="formulaire">
+      <h2>Valider le rapport</h2>
+      <label class="champ">Votre nom
+        <input type="text" name="valide_par" id="validation-nom" maxlength="60" autocomplete="off" required>
+      </label>
+      <p class="note">Après validation, ce rapport ne pourra plus être modifié.</p>
+      <p class="note note--erreur" id="validation-erreur" role="alert"></p>
+      <div class="dialogue__actions">
+        <button class="bouton" type="button" data-fermer>Annuler</button>
+        <button class="bouton bouton--principal" type="submit">Je valide</button>
+      </div>
+    </form>
+  </dialog>
+  <!-- Rapport : noter un envoi au client -->
+  <dialog class="dialogue" id="dialogue-envoi">
+    <form id="form-envoi" class="formulaire">
+      <h2>J'ai envoyé le rapport</h2>
+      <fieldset class="choix">
+        <legend>Canal</legend>
+        <label class="choix__option"><input type="radio" name="canal" value="whatsapp" checked> WhatsApp</label>
+        <label class="choix__option"><input type="radio" name="canal" value="partage"> Partage</label>
+        <label class="choix__option"><input type="radio" name="canal" value="autre"> Autre</label>
+      </fieldset>
+      <label class="champ">Destinataire (facultatif)
+        <input type="text" name="destinataire" id="envoi-destinataire" maxlength="80" autocomplete="off">
+      </label>
+      <p class="note note--erreur" id="envoi-erreur" role="alert"></p>
+      <div class="dialogue__actions">
+        <button class="bouton" type="button" data-fermer>Annuler</button>
+        <button class="bouton bouton--principal" type="submit">Noter l'envoi</button>
+      </div>
+    </form>
+  </dialog>
+  <!-- Rapport : vérifier un PDF reçu -->
+  <dialog class="dialogue" id="dialogue-verifier">
+    <form class="formulaire" id="form-verifier">
+      <h2>Vérifier un PDF</h2>
+      <p class="note">Choisissez un PDF reçu : l'application dira s'il est bien un rapport validé, non modifié.</p>
+      <input type="file" name="pdf" id="verifier-fichier" accept="application/pdf" hidden>
+      <button class="bouton bouton--principal" type="button" id="verifier-choisir">Choisir le PDF</button>
+      <p class="verification" id="verifier-resultat" role="status" aria-live="polite"></p>
+      <div class="dialogue__actions">
+        <button class="bouton" type="button" data-fermer>Fermer</button>
       </div>
     </form>
   </dialog>

@@ -77,7 +77,7 @@ test('GET /api/config renvoie la devise de l’instance', async (t) => {
 
   assert.equal(res.status, 200);
   assert.match(res.headers.get('content-type') ?? '', /application\/json/);
-  assert.deepEqual(await res.json(), { produit: 'chantier-btp', currency_symbol: 'GNF' });
+  assert.deepEqual(await res.json(), { produit: 'chantier-btp', currency_symbol: 'GNF', indicatif_pays: '224' });
 });
 
 test('la page d’accueil est servie avec le symbole CURRENCY_SYMBOL interpolé', async (t) => {

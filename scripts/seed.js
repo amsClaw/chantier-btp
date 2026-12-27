@@ -33,6 +33,7 @@ import { pathToFileURL } from 'node:url';
 import { resolveCurrencySymbol } from '../src/config.js';
 import { resolveDbPath } from '../src/db.js';
 import { startServer } from '../src/server.js';
+import { remplirLot2 } from './demo-lot2.js';
 
 /** Date `AAAA-MM-JJ` décalée de `jours` par rapport à aujourd'hui (jour local). */
 function jour(jours = 0) {
@@ -209,6 +210,14 @@ export async function remplirBase(url) {
     ],
   });
 
+  /* --- Lot 2 : journal photo et rapports de « Résidence Palmeraie » ------- */
+  const lot2 = await remplirLot2({
+    publier: (chemin, corps, methode) => publier(url, chemin, corps, methode),
+    lire: async (chemin) => (await fetch(`${url}${chemin}`)).json(),
+    jour,
+    chantierId: palmeraie.id,
+  });
+
   return {
     clients: [kaba.nom, camara.nom],
     chantiers: [`${palmeraie.nom} (${palmeraie.statut})`, `${kipe.nom} (${kipe.statut})`],
@@ -219,6 +228,7 @@ export async function remplirBase(url) {
       `${facturePalmeraie.numero} — ${acompte.statut} (${acompte.montant_regle} réglés sur ${acompte.montant_total})`,
       `${factureKipe.numero} — ${factureKipe.statut}`,
     ],
+    ...lot2,
   };
 }
 

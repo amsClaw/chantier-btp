@@ -33,7 +33,7 @@ function signaler(texte, type = 'info') {
 }
 /** Appel JSON. L'erreur porte `statut` et `donnees` (corps de la réponse d'erreur). */
 async function appel(chemin, corps, methode = 'POST') {
-  const options = corps === undefined ? undefined : { method: methode, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) };
+  const options = { method: methode, ...(corps === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) }) };
   let reponse;
   try { reponse = await fetch(chemin, options); } catch { throw Object.assign(new Error('Connexion impossible : vérifiez le réseau puis réessayez.'), { statut: 0 }); }
   const donnees = await reponse.json().catch(() => null);
@@ -77,12 +77,12 @@ export async function chargerBlocRapports(chantierId) {
   } catch (erreur) { $('#rapports-erreur').textContent = erreur.message; }
 }
 /** « Préparer le rapport » (ou « Reprendre le brouillon » via le 409 de H11). */
-async function preparerRapport() {
+export async function preparerRapport(chantierId = etat.chantierId, ouvrir = ouvrirRapport) {
   try {
-    const rapport = await appel(`/api/chantiers/${etat.chantierId}/rapports`);
-    await ouvrirRapport(rapport.id);
+    const rapport = await appel(`/api/chantiers/${chantierId}/rapports`);
+    await ouvrir(rapport.id);
   } catch (erreur) {
-    if (erreur.statut === 409 && erreur.donnees && erreur.donnees.rapport_id) { await ouvrirRapport(erreur.donnees.rapport_id); return; }
+    if (erreur.statut === 409 && erreur.donnees && erreur.donnees.rapport_id) { await ouvrir(erreur.donnees.rapport_id); return; }
     $('#rapports-erreur').textContent = erreur.message; // 400 « Rien à mettre… » tel quel
   }
 }
@@ -284,12 +284,12 @@ async function noterEnvoi(evenement) {
   } catch (erreur) { $('#envoi-erreur').textContent = erreur.message; }
   finally { bouton.disabled = false; }
 }
-async function corrigerRapport() {
+export async function corrigerRapport(rapportId = etat.rapportId, ouvrir = ouvrirRapport) {
   if (!window.confirm("L'ancien rapport restera consultable et sera marqué remplacé.")) return;
   try {
-    const rapport = await appel(`/api/rapports/${etat.rapportId}/corriger`);
+    const rapport = await appel(`/api/rapports/${rapportId}/corriger`);
     signaler('Rapport corrigé créé', 'ok');
-    await ouvrirRapport(rapport.id);
+    await ouvrir(rapport.id);
   } catch (erreur) { signaler(erreur.message, 'erreur'); }
 }
 /* --- Vérifier un PDF ------------------------------------------------------- */
@@ -339,7 +339,7 @@ export function brancherRapports() {
     if (compteur) compteur.textContent = `${champ.value.length} / 500`;
   });
   $('#rapport-retour').addEventListener('click', () => ouvrirJournal(etat.chantierId, etat.nom));
-  $('#rapport-preparer').addEventListener('click', preparerRapport);
+  $('#rapport-preparer').addEventListener('click', () => preparerRapport());
   $('#rapport-verifier').addEventListener('click', ouvrirVerifier);
   $('#verifier-choisir').addEventListener('click', () => $('#verifier-fichier').click());
   $('#verifier-fichier').addEventListener('change', verifierPdf);

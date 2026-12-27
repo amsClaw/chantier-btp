@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { lienWhatsApp } from '../public/rapports.js';
+import { lienWhatsApp, preparerRapport, corrigerRapport } from '../public/rapports.js';
 import { startServer } from '../src/server.js';
 
 const RACINE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -34,6 +34,11 @@ async function demarrerServeur() {
   const instance = startServer({ port: 0, dbPath: path.join(dir, 'data', 'chantier.sqlite') });
   if (!instance.server.listening) await once(instance.server, 'listening');
   return instance;
+}
+
+/** Réponse `fetch` factice : objet `{ ok, status, json() }` comme le vrai réseau. */
+function reponseJson(status, donnees) {
+  return { ok: status >= 200 && status < 300, status, json: async () => donnees };
 }
 
 /* --- Lien WhatsApp (fonction pure, règles E10) ---------------------------- */
@@ -156,4 +161,44 @@ test('GET /public/rapports.js est servi en JavaScript et index.html ne l’impor
   const res = await fetch(`${instance.url}/public/rapports.js`);
   assert.equal(res.status, 200);
   assert.match(res.headers.get('content-type') ?? '', /javascript/);
+});
+
+/* --- Comportement : préparer/corriger envoient un vrai POST, pas un GET ----- */
+test('préparer (201 et 409) et corriger envoient un POST et ouvrent le bon id', async () => {
+  const originaux = { fetch: globalThis.fetch, window: globalThis.window, document: globalThis.document };
+  const appels = [];
+  globalThis.document = { querySelector: () => null, querySelectorAll: () => [] };
+  globalThis.window = { confirm: () => true };
+  globalThis.fetch = async (url, options = {}) => {
+    const methode = options.method || 'GET';
+    appels.push({ methode, url });
+    if (url === '/api/chantiers/1/rapports') return methode === 'POST' ? reponseJson(201, { id: 42 }) : reponseJson(200, []);
+    if (url === '/api/chantiers/2/rapports') return methode === 'POST' ? reponseJson(409, { error: 'Un brouillon existe déjà', rapport_id: 7 }) : reponseJson(200, []);
+    if (url === '/api/rapports/42/corriger') return methode === 'POST' ? reponseJson(201, { id: 99 }) : reponseJson(404, { error: 'introuvable' });
+    return reponseJson(404, { error: 'route inconnue dans le test' });
+  };
+  try {
+    // Cas 201 : la création renvoie l'id du nouveau brouillon à ouvrir.
+    const ouverts = [];
+    await preparerRapport(1, (id) => { ouverts.push(id); });
+    assert.deepEqual(ouverts, [42], 'le brouillon créé (201) doit être ouvert par son id');
+    assert.equal(appels[0].methode, 'POST', '« Préparer le rapport » doit être un POST');
+
+    // Cas 409 : le brouillon existant est rouvert via rapport_id.
+    const ouverts409 = [];
+    await preparerRapport(2, (id) => { ouverts409.push(id); });
+    assert.deepEqual(ouverts409, [7], 'le 409 doit rouvrir le brouillon existant (rapport_id)');
+    assert.ok(appels.some((a) => a.url === '/api/chantiers/2/rapports' && a.methode === 'POST'), 'le 409 doit venir d’un POST');
+
+    // Corriger : POST …/corriger puis ouverture du nouveau brouillon.
+    const corriges = [];
+    await corrigerRapport(42, (id) => { corriges.push(id); });
+    assert.deepEqual(corriges, [99], 'le rapport corrigé doit être ouvert par son id');
+    assert.ok(appels.some((a) => a.url === '/api/rapports/42/corriger' && a.methode === 'POST'), '« Faire un rapport corrigé » doit être un POST');
+    assert.ok(!appels.some((a) => a.url === '/api/rapports/42/corriger' && a.methode === 'GET'), 'aucun GET sur …/corriger');
+  } finally {
+    globalThis.fetch = originaux.fetch;
+    globalThis.window = originaux.window;
+    globalThis.document = originaux.document;
+  }
 });
